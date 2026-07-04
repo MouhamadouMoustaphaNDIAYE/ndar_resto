@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - NDAR RESTO</title>
+    <meta name="description" content="Tableau de bord administrateur NDAR RESTO">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+    <!-- Login Screen (shown by default) -->
+    <div class="admin-login" id="adminLogin">
+        <div class="login-container">
+            <div class="login-header">
+                <h1><i class="fas fa-utensils"></i> NDAR RESTO</h1>
+                <h2>Administration</h2>
+            </div>
+            <form class="login-form" id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminEmail">Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@ndarresto.sn" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Mot de passe</label>
+                    <input type="password" id="adminPassword" placeholder="Entrez votre mot de passe" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
+                </button>
+            </form>
+            <div class="login-footer">
+                <p>Accès réservé au personnel autorisé</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (hidden by default) -->
+    <div class="admin-dashboard" id="adminDashboard" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-utensils"></i> NDAR RESTO</h1>
+                <p>Tableau de bord</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active" data-page="dashboard">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Tableau de bord</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="orders">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Commandes</span>
+                            <span class="nav-badge" id="ordersCount">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="menu">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-utensils"></i>
+                            <span>Menu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="users">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Utilisateurs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="analytics">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Statistiques</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="settings">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cog"></i>
+                            <span>Paramètres</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="page-title" id="pageTitle">Tableau de bord</h2>
+                </div>
+                
+                <div class="header-right">
+                    <div class="admin-info">
+                        <span class="admin-name">Admin</span>
+                        <div class="admin-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="admin-content">
+                <!-- Dashboard Page -->
+                <div class="page-content active" id="dashboardPage">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 class="stat-number" id="totalOrders">0</h3>
+                                <p class="stat-label">Commandes totales</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 class="stat-number" id="totalUsers">0</h3>
+                                <p class="stat-label">Utilisateurs</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 class="stat-number" id="totalProducts">0</h3>
+                                <p class="stat-label">Produits</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 class="stat-number" id="totalRevenue">0 FCFA</h3>
+                                <p class="stat-label">Revenus totaux</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section">
+                        <div class="chart-container">
+                            <h3>Commandes par jour</h3>
+                            <canvas id="ordersChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3>Produits les plus vendus</h3>
+                            <canvas id="productsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="recent-orders">
+                        <h3>Commandes récentes</h3>
+                        <div class="orders-table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID Commande</th>
+                                        <th>Client</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersTable">
+                                    <!-- Orders will be loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Page -->
+                <div class="page-content" id="ordersPage">
+                    <div class="page-header">
+                        <h3>Gestion des commandes</h3>
+                        <div class="page-actions">
+                            <div class="filter-group">
+                                <select id="orderStatusFilter">
+                                    <option value="all">Tous les statuts</option>
+                                    <option value="pending">En attente</option>
+                                    <option value="confirmed">Confirmée</option>
+                                    <option value="preparing">En préparation</option>
+                                    <option value="delivering">En livraison</option>
+                                    <option value="delivered">Livrée</option>
+                                    <option value="cancelled">Annulée</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" id="exportOrdersBtn">
+                                <i class="fas fa-download"></i> Exporter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="orders-table-container">
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Client</th>
+                                    <th>Téléphone</th>
+                                    <th>Articles</th>
+                                    <th>Total</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable">
+                                <!-- Orders will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Menu Page -->
+                <div class="page-content" id="menuPage">
+                    <div class="page-header">
+                        <h3>Gestion du menu</h3>
+                        <button class="btn btn-primary" id="addProductBtn">
+                            <i class="fas fa-plus"></i> Ajouter un produit
+                        </button>
+                    </div>
+                    
+                    <div class="menu-categories">
+                        <button class="category-btn active" data-category="all">Tout</button>
+                        <button class="category-btn" data-category="traditional">Traditionnel</button>
+                        <button class="category-btn" data-category="grillades">Grillades</button>
+                        <button class="category-btn" data-category="fastfood">Fast Food</button>
+                        <button class="category-btn" data-category="boissons">Boissons</button>
+                    </div>
+                    
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Products will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Users Page -->
+                <div class="page-content" id="usersPage">
+                    <div class="page-header">
+                        <h3>Gestion des utilisateurs</h3>
+                        <div class="search-group">
+                            <input type="text" id="userSearch" placeholder="Rechercher un utilisateur...">
+                            <button class="btn btn-primary" id="addUserBtn">
+                                <i class="fas fa-plus"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Date d'inscription</th>
+                                    <th>Commandes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <!-- Users will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Analytics Page -->
+                <div class="page-content" id="analyticsPage">
+                    <h3>Statistiques et rapports</h3>
+                    
+                    <div class="analytics-filters">
+                        <select id="periodFilter">
+                            <option value="7">7 derniers jours</option>
+                            <option value="30">30 derniers jours</option>
+                            <option value="90">90 derniers jours</option>
+                            <option value="365">1 année</option>
+                        </select>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h4>Revenus par période</h4>
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h4>Catégories populaires</h4>
+                            <canvas id="categoriesChart"></canvas>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h4>Heures de pointe</h4>
+                            <canvas id="peakHoursChart"></canvas>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h4>Méthodes de paiement</h4>
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page-content" id="settingsPage">
+                    <h3>Paramètres</h3>
+                    
+                    <div class="settings-sections">
+                        <div class="settings-section">
+                            <h4>Informations du restaurant</h4>
+                            <form class="settings-form">
+                                <div class="form-group">
+                                    <label>Nom du restaurant</label>
+                                    <input type="text" name="restaurantName" value="NDAR RESTO">
+                                </div>
+                                <div class="form-group">
+                                    <label>Téléphone</label>
+                                    <input type="tel" name="restaurantPhone" value="+221 33 123 45 67">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="restaurantEmail" value="contact@ndarresto.sn">
+                                </div>
+                                <div class="form-group">
+                                    <label>Adresse</label>
+                                    <input type="text" name="restaurantAddress" value="Saint-Louis, Sénégal">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            </form>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h4>Heures d'ouverture</h4>
+                            <form class="settings-form">
+                                <div class="form-group">
+                                    <label>Lundi - Vendredi</label>
+                                    <input type="text" name="weekdaysHours" value="11h - 22h">
+                                </div>
+                                <div class="form-group">
+                                    <label>Samedi</label>
+                                    <input type="text" name="saturdayHours" value="11h - 23h">
+                                </div>
+                                <div class="form-group">
+                                    <label>Dimanche</label>
+                                    <input type="text" name="sundayHours" value="12h - 22h">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            </form>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h4>Livraison</h4>
+                            <form class="settings-form">
+                                <div class="form-group">
+                                    <label>Frais de livraison (FCFA)</label>
+                                    <input type="number" name="deliveryFee" value="500">
+                                </div>
+                                <div class="form-group">
+                                    <label>Temps de livraison moyen (minutes)</label>
+                                    <input type="number" name="deliveryTime" value="30">
+                                </div>
+                                <div class="form-group">
+                                    <label>Zone de livraison</label>
+                                    <textarea name="deliveryZone">Tous les quartiers de Saint-Louis</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Ajouter un produit</h3>
+                <button class="modal-close" id="productModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="product-form" id="productForm">
+                    <div class="form-group">
+                        <label>Nom du produit</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="productDescription" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="productCategory" required>
+                            <option value="traditional">Traditionnel</option>
+                            <option value="grillades">Grillades</option>
+                            <option value="fastfood">Fast Food</option>
+                            <option value="boissons">Boissons</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prix (FCFA)</label>
+                        <input type="number" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image du produit</label>
+                        <div class="image-upload-container">
+                            <div class="image-preview" id="imagePreview">
+                                <img id="previewImg" src="images/placeholder.jpg" alt="Aperçu de l'image">
+                                <div class="image-overlay">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Cliquez pour ajouter une image</span>
+                                </div>
+                            </div>
+                            <input type="file" id="productImageFile" accept="image/*" style="display: none;">
+                            <input type="text" id="productImage" placeholder="images/nom-image.jpg" style="display: none;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="removeImageBtn" style="display: none;">
+                                <i class="fas fa-trash"></i> Supprimer l'image
+                            </button>
+                        </div>
+                        <small class="form-help">Formats acceptés: JPG, PNG, GIF. Taille maximale: 5MB</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productPopular">
+                            Plat du jour
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelProductBtn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Détails de la commande</h3>
+                <button class="modal-close" id="orderModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="orderDetails">
+                    <!-- Order details will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/admin.js"></script>
+</body>
+</html>

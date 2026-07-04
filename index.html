@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDAR RESTO - Livraison de repas à Saint-Louis</title>
+    <meta name="description" content="Commandez vos plats sénégalais préférés et faites-vous livrer rapidement à Saint-Louis du Sénégal">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <h1><i class="fas fa-utensils"></i> NDAR RESTO</h1>
+                </div>
+                
+                <div class="nav-menu">
+                    <ul class="nav-links">
+                        <li><a href="#home" class="nav-link active">Accueil</a></li>
+                        <li><a href="#menu" class="nav-link">Menu</a></li>
+                        <li><a href="about.html" class="nav-link">À propos</a></li>
+                        <li><a href="contact.html" class="nav-link">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-actions">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="cart-btn" id="cartBtn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Search Bar (Hidden by default) -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un plat...">
+            <button class="search-close" id="searchClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="container">
+                <div class="hero-content">
+                    <h2 class="hero-title">Les meilleurs plats sénégalais livrés chez vous</h2>
+                    <p class="hero-subtitle">Thieboudienne, Yassa, Mafé et bien plus encore. Commandez maintenant et recevez votre repas en moins de 30 minutes!</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" id="orderNowBtn">Commander maintenant</button>
+                        <button class="btn btn-secondary" id="seeMenuBtn">Voir le menu</button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="images/hero1.png" alt="Plats sénégalais">
+                </div>
+            </div>
+        </section>
+
+        <!-- Today's Special Section -->
+        <section class="specials" id="specials">
+            <div class="container">
+                <h2 class="section-title">Plats du jour</h2>
+                <p class="section-subtitle">Nos spécialités du jour, préparées avec des ingrédients frais</p>
+                
+                <div class="specials-grid" id="specialsGrid">
+                    <!-- Les plats du jour seront chargés dynamiquement -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="categories" id="categories">
+            <div class="container">
+                <h2 class="section-title">Nos catégories</h2>
+                <p class="section-subtitle">Choisissez parmi nos différentes catégories de plats</p>
+                
+                <div class="categories-grid">
+                    <div class="category-card" data-category="traditional">
+                        <div class="category-icon">
+                            <i class="fas fa-bowl-food"></i>
+                        </div>
+                        <h3>Plats Traditionnels</h3>
+                        <p>Thieboudienne, Yassa, Mafé</p>
+                    </div>
+                    <div class="category-card" data-category="grillades">
+                        <div class="category-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <h3>Grillades</h3>
+                        <p>Brochettes, Dibi, Poisson grillé</p>
+                    </div>
+                    <div class="category-card" data-category="fastfood">
+                        <div class="category-icon">
+                            <i class="fas fa-burger"></i>
+                        </div>
+                        <h3>Fast Food</h3>
+                        <p>Sandwichs, Frites, Pizza</p>
+                    </div>
+                    <div class="category-card" data-category="boissons">
+                        <div class="category-icon">
+                            <i class="fas fa-glass-water"></i>
+                        </div>
+                        <h3>Boissons</h3>
+                        <p>Jus, Sodas, Bissap</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section class="menu" id="menu">
+            <div class="container">
+                <h2 class="section-title">Notre menu complet</h2>
+                <p class="section-subtitle">Découvrez tous nos plats délicieux</p>
+                
+                <!-- Filters -->
+                <div class="menu-filters">
+                    <button class="filter-btn active" data-filter="all">Tout</button>
+                    <button class="filter-btn" data-filter="traditional">Traditionnel</button>
+                    <button class="filter-btn" data-filter="grillades">Grillades</button>
+                    <button class="filter-btn" data-filter="fastfood">Fast Food</button>
+                    <button class="filter-btn" data-filter="boissons">Boissons</button>
+                </div>
+                
+                <!-- Menu Grid -->
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Les plats seront chargés dynamiquement -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">Pourquoi nous choisir?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3>Livraison rapide</h3>
+                        <p>Livraison en moins de 30 minutes dans tous les quartiers de Saint-Louis</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <h3>Ingrédients frais</h3>
+                        <p>Nous utilisons uniquement des ingrédients frais et locaux</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>Paiement simple</h3>
+                        <p>Paiement à la livraison, Wave, Orange Money</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h3>Qualité garantie</h3>
+                        <p>Plats préparés par des chefs expérimentés</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-utensils"></i> NDAR RESTO</h3>
+                    <p>Votre restaurant de livraison préféré à Saint-Louis du Sénégal</p>
+                    <div class="social-links">
+                        <a href="https://facebook.com/ndarresto" target="_blank"><i class="fab fa-facebook"></i></a>
+                        <a href="https://instagram.com/ndarresto" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://wa.me/221776359356" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Liens rapides</h4>
+                    <ul>
+                        <li><a href="#menu">Menu</a></li>
+                        <li><a href="about.html">À propos</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="mentions-legales.html">Mentions légales</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +221 33 123 45 67</li>
+                        <li><i class="fas fa-envelope"></i> contact@ndarresto.sn</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Saint-Louis, Sénégal</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Horaires</h4>
+                    <ul>
+                        <li>Lundi - Vendredi: 11h - 22h</li>
+                        <li>Samedi: 11h - 23h</li>
+                        <li>Dimanche: 12h - 22h</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 NDAR RESTO. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Votre panier</h3>
+            <button class="cart-close" id="cartClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-content">
+            <div class="cart-items" id="cartItems">
+                <!-- Les articles du panier seront chargés dynamiquement -->
+            </div>
+            <div class="cart-summary">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartTotal">0 FCFA</span>
+                </div>
+                <button class="btn btn-primary" id="checkoutBtn">Valider la commande</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Mon compte</h3>
+                <button class="modal-close" id="userModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">Connexion</button>
+                    <button class="tab-btn" data-tab="register">Inscription</button>
+                </div>
+                
+                <div class="auth-forms">
+                    <form class="auth-form active" id="loginForm">
+                        <div class="form-group">
+                            <input type="email" placeholder="Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" placeholder="Mot de passe" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                    </form>
+                    
+                    <form class="auth-form" id="registerForm">
+                        <div class="form-group">
+                            <input type="text" placeholder="Nom complet" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" placeholder="Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" placeholder="Téléphone" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" placeholder="Mot de passe" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">S'inscrire</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

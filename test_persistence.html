@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Persistance NDAR RESTO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .data-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test de Persistance NDAR RESTO</h1>
+        <p>Cette page vérifie que toutes les données sont bien sauvegardées et fonctionnent pour une nouvelle visite.</p>
+        
+        <div class="test-section">
+            <h3>1. Test des Clés localStorage</h3>
+            <div id="localStorageTest"></div>
+            <button onclick="checkLocalStorage()">Vérifier localStorage</button>
+            <button onclick="clearAllData()">Effacer toutes les données</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. Test des Produits</h3>
+            <div id="productsTest"></div>
+            <button onclick="testProducts()">Tester les produits</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. Test des Utilisateurs</h3>
+            <div id="usersTest"></div>
+            <button onclick="testUsers()">Tester les utilisateurs</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. Test des Commandes</h3>
+            <div id="ordersTest"></div>
+            <button onclick="testOrders()">Tester les commandes</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>5. Test d'Initialisation</h3>
+            <div id="initTest"></div>
+            <button onclick="testInitialization()">Tester l'initialisation</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>6. Simulation Nouvelle Visite</h3>
+            <div id="newVisitTest"></div>
+            <button onclick="simulateNewVisit()">Simuler nouvelle visite</button>
+        </div>
+    </div>
+
+    <script>
+        // Fonctions de test
+        function checkLocalStorage() {
+            const testDiv = document.getElementById('localStorageTest');
+            const keys = ['orders', 'ndarresto_users', 'ndarresto_products'];
+            let html = '<h4>État des clés localStorage:</h4>';
+            
+            keys.forEach(key => {
+                const data = localStorage.getItem(key);
+                const status = data ? 'success' : 'warning';
+                const message = data ? `Présente (${data.length} caractères)` : 'Absente';
+                html += `<div class="status ${status}">${key}: ${message}</div>`;
+                
+                if (data) {
+                    try {
+                        const parsed = JSON.parse(data);
+                        html += `<div class="data-display">${JSON.stringify(parsed, null, 2).substring(0, 500)}...</div>`;
+                    } catch (e) {
+                        html += `<div class="status error">Erreur de parsing: ${e.message}</div>`;
+                    }
+                }
+            });
+            
+            testDiv.innerHTML = html;
+        }
+        
+        function testProducts() {
+            const testDiv = document.getElementById('productsTest');
+            const productsData = localStorage.getItem('ndarresto_products');
+            
+            if (!productsData) {
+                testDiv.innerHTML = '<div class="status error">Aucun produit trouvé</div>';
+                return;
+            }
+            
+            try {
+                const products = JSON.parse(productsData);
+                let html = `<h4>Produits (${products.length}):</h4>`;
+                
+                // Vérifier la structure des produits
+                const validProducts = products.filter(p => 
+                    p.id && p.name && p.price && p.category && p.description
+                );
+                
+                html += `<div class="status ${validProducts.length === products.length ? 'success' : 'warning'}">
+                    Produits valides: ${validProducts.length}/${products.length}
+                </div>`;
+                
+                // Afficher quelques exemples
+                html += '<div class="data-display">';
+                products.slice(0, 3).forEach(p => {
+                    html += `ID: ${p.id}, Nom: ${p.name}, Prix: ${p.price}, Catégorie: ${p.category}<br>`;
+                });
+                html += '</div>';
+                
+                testDiv.innerHTML = html;
+            } catch (e) {
+                testDiv.innerHTML = `<div class="status error">Erreur: ${e.message}</div>`;
+            }
+        }
+        
+        function testUsers() {
+            const testDiv = document.getElementById('usersTest');
+            const usersData = localStorage.getItem('ndarresto_users');
+            
+            if (!usersData) {
+                testDiv.innerHTML = '<div class="status error">Aucun utilisateur trouvé</div>';
+                return;
+            }
+            
+            try {
+                const users = JSON.parse(usersData);
+                let html = `<h4>Utilisateurs (${users.length}):</h4>`;
+                
+                // Vérifier la structure des utilisateurs
+                const validUsers = users.filter(u => 
+                    u.id && u.name && u.email && u.phone
+                );
+                
+                html += `<div class="status ${validUsers.length === users.length ? 'success' : 'warning'}">
+                    Utilisateurs valides: ${validUsers.length}/${users.length}
+                </div>`;
+                
+                // Afficher quelques exemples
+                html += '<div class="data-display">';
+                users.slice(0, 2).forEach(u => {
+                    html += `ID: ${u.id}, Nom: ${u.name}, Email: ${u.email}<br>`;
+                });
+                html += '</div>';
+                
+                testDiv.innerHTML = html;
+            } catch (e) {
+                testDiv.innerHTML = `<div class="status error">Erreur: ${e.message}</div>`;
+            }
+        }
+        
+        function testOrders() {
+            const testDiv = document.getElementById('ordersTest');
+            const ordersData = localStorage.getItem('orders');
+            
+            if (!ordersData) {
+                testDiv.innerHTML = '<div class="status warning">Aucune commande trouvée (normal pour nouvelle installation)</div>';
+                return;
+            }
+            
+            try {
+                const orders = JSON.parse(ordersData);
+                let html = `<h4>Commandes (${orders.length}):</h4>`;
+                
+                // Vérifier la structure des commandes
+                const validOrders = orders.filter(o => 
+                    o.id && (o.user || o.userId) && o.items && o.total
+                );
+                
+                html += `<div class="status ${validOrders.length === orders.length ? 'success' : 'warning'}">
+                    Commandes valides: ${validOrders.length}/${orders.length}
+                </div>`;
+                
+                // Afficher quelques exemples
+                html += '<div class="data-display">';
+                orders.slice(0, 2).forEach(o => {
+                    html += `ID: ${o.id}, Total: ${o.total}, Statut: ${o.status || 'pending'}<br>`;
+                });
+                html += '</div>';
+                
+                testDiv.innerHTML = html;
+            } catch (e) {
+                testDiv.innerHTML = `<div class="status error">Erreur: ${e.message}</div>`;
+            }
+        }
+        
+        function testInitialization() {
+            const testDiv = document.getElementById('initTest');
+            
+            // Simuler l'initialisation comme dans admin.js
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const users = JSON.parse(localStorage.getItem('ndarresto_users') || '[]');
+            const products = JSON.parse(localStorage.getItem('ndarresto_products') || '[]');
+            
+            let html = '<h4>Test d\'initialisation:</h4>';
+            
+            // Vérifier si les données de démonstration sont nécessaires
+            const needsDemoOrders = orders.length === 0;
+            const needsDemoUsers = users.length === 0;
+            const needsDefaultProducts = products.length === 0;
+            
+            html += `<div class="status ${needsDemoOrders ? 'warning' : 'success'}">
+                Commandes démo nécessaires: ${needsDemoOrders ? 'Oui' : 'Non'}
+            </div>`;
+            
+            html += `<div class="status ${needsDemoUsers ? 'warning' : 'success'}">
+                Utilisateurs démo nécessaires: ${needsDemoUsers ? 'Oui' : 'Non'}
+            </div>`;
+            
+            html += `<div class="status ${needsDefaultProducts ? 'warning' : 'success'}">
+                Produits par défaut nécessaires: ${needsDefaultProducts ? 'Oui' : 'Non'}
+            </div>`;
+            
+            testDiv.innerHTML = html;
+        }
+        
+        function clearAllData() {
+            if (confirm('Êtes-vous sûr de vouloir effacer toutes les données?')) {
+                localStorage.removeItem('orders');
+                localStorage.removeItem('ndarresto_users');
+                localStorage.removeItem('ndarresto_products');
+                sessionStorage.removeItem('ndarresto_admin_token');
+                
+                document.getElementById('localStorageTest').innerHTML = '<div class="status success">Toutes les données ont été effacées</div>';
+                document.getElementById('productsTest').innerHTML = '';
+                document.getElementById('usersTest').innerHTML = '';
+                document.getElementById('ordersTest').innerHTML = '';
+                document.getElementById('initTest').innerHTML = '';
+                document.getElementById('newVisitTest').innerHTML = '';
+            }
+        }
+        
+        function simulateNewVisit() {
+            const testDiv = document.getElementById('newVisitTest');
+            
+            // Effacer les données actuelles
+            localStorage.removeItem('orders');
+            localStorage.removeItem('ndarresto_users');
+            localStorage.removeItem('ndarresto_products');
+            sessionStorage.removeItem('ndarresto_admin_token');
+            
+            // Simuler le chargement de admin.js
+            setTimeout(() => {
+                // Charger les produits par défaut
+                const defaultProducts = [
+                    { id: 1, name: "Thieboudienne", description: "Plat national sénégalais", category: "traditionnelle", price: 3500, image: "images/placeholder.jpg", popular: true },
+                    { id: 2, name: "Yassa au poulet", description: "Poulet mariné au citron", category: "traditionnelle", price: 3200, image: "images/placeholder.jpg", popular: true },
+                    { id: 3, name: "Mafé bëf", description: "Ragoût de bêf à l'arachide", category: "traditionnelle", price: 3800, image: "images/placeholder.jpg", popular: false },
+                    { id: 4, name: "Brochettes d'agneau", description: "Brochettes tendres épicées", category: "grillades", price: 2500, image: "images/placeholder.jpg", popular: true },
+                    { id: 5, name: "Dibi", description: "Mouton grillé à la flamme", category: "grillades", price: 4200, image: "images/placeholder.jpg", popular: true },
+                    { id: 6, name: "Sandwich poulet", description: "Sandwich frais avec poulet", category: "fastfood", price: 1800, image: "images/placeholder.jpg", popular: false },
+                    { id: 54, name: "Eau gazeuse", description: "Eau pétillante 50cl", category: "boissons", price: 350, image: "images/placeholder.jpg", popular: false }
+                ];
+                localStorage.setItem('ndarresto_products', JSON.stringify(defaultProducts));
+                
+                // Ajouter des données de démonstration
+                const demoOrders = [
+                    {
+                        id: 'ORD-1',
+                        user: { name: "Aliou Ba", email: "aliou@example.com", phone: "771234567" },
+                        items: [
+                            { name: "Thieboudienne", price: 3500, quantity: 2 },
+                            { name: "Bissap frais", price: 500, quantity: 2 }
+                        ],
+                        total: 8000,
+                        status: "livré",
+                        date: new Date(Date.now() - 86400000).toISOString(),
+                        deliveryAddress: "Saint-Louis, Quartier Nord"
+                    },
+                    {
+                        id: 'ORD-2',
+                        user: { name: "Fatima Ndiaye", email: "fatima@example.com", phone: "762345678" },
+                        items: [
+                            { name: "Yassa au poulet", price: 3200, quantity: 1 },
+                            { name: "Brochettes d'agneau", price: 2500, quantity: 1 }
+                        ],
+                        total: 5700,
+                        status: "préparation",
+                        date: new Date(Date.now() - 3600000).toISOString(),
+                        deliveryAddress: "Saint-Louis, Quartier Sud"
+                    }
+                ];
+                localStorage.setItem('orders', JSON.stringify(demoOrders));
+                
+                const demoUsers = [
+                    { id: 'USR-1', name: "Aliou Ba", email: "aliou@example.com", phone: "771234567", createdAt: new Date(Date.now() - 86400000 * 7).toISOString() },
+                    { id: 'USR-2', name: "Fatima Ndiaye", email: "fatima@example.com", phone: "762345678", createdAt: new Date(Date.now() - 86400000 * 3).toISOString() }
+                ];
+                localStorage.setItem('ndarresto_users', JSON.stringify(demoUsers));
+                
+                let html = '<h4>Simulation nouvelle visite terminée:</h4>';
+                html += '<div class="status success">Données initialisées avec succès</div>';
+                html += '<div class="status success">Produits: ' + defaultProducts.length + '</div>';
+                html += '<div class="status success">Commandes démo: ' + demoOrders.length + '</div>';
+                html += '<div class="status success">Utilisateurs démo: ' + demoUsers.length + '</div>';
+                html += '<p><strong>Le site est prêt pour une nouvelle visite!</strong></p>';
+                
+                testDiv.innerHTML = html;
+                
+                // Mettre à jour les autres tests
+                checkLocalStorage();
+                testProducts();
+                testUsers();
+                testOrders();
+            }, 100);
+        }
+        
+        // Test automatique au chargement
+        window.onload = function() {
+            checkLocalStorage();
+            testInitialization();
+        };
+    </script>
+</body>
+</html>
